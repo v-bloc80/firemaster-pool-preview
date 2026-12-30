@@ -945,16 +945,14 @@ var FORM_ENDPOINT = "";
       document.getElementById(b.getAttribute('aria-controls')).classList.toggle('is-on', on);
     });
   }
-  function stop() { clearInterval(timer); timer = null; }
-  tabs.forEach(function (b) { b.addEventListener('click', function () { stop(); set(b.getAttribute('data-time')); }); });
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    timer = setInterval(function () {
-      var order = ['am', 'pm', 'eve'];
-      set(order[(order.indexOf(d.getAttribute('data-time')) + 1) % 3]);
-    }, 6500);
-    d.addEventListener('pointerenter', stop);
-    d.addEventListener('focusin', stop);
-  }
+  var order = ['am', 'pm', 'eve'];
+  var auto = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function next() { set(order[(order.indexOf(d.getAttribute('data-time')) + 1) % 3]); }
+  function run() { clearInterval(timer); if (auto) timer = setInterval(next, 3000); }
+  // A click jumps to that time of day, then the cycle carries on from there.
+  tabs.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-time')); run(); }); });
+  document.addEventListener('visibilitychange', function () { document.hidden ? clearInterval(timer) : run(); });
+  run();
 })();
 </script>
 </body>
